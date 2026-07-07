@@ -1,33 +1,34 @@
+import { useState } from 'react'
 import NavBar from './components/NavBar/NavBar'
 import Footer from './components/Footer/Footer'
 import ProductList from './components/ProductList/ProductList'
 import CartModal from './components/CartModal/CartModal'
 
-// TODO étape 1 : remplacer ces variables figées par de vrais useState
-const searchQuery = ''
-const currentPage = 1
-const isCartOpen = false
-
 function App() {
+  // Étape 1 : les trois états principaux de l'application
+  const [searchQuery, setSearchQuery] = useState('')
+  const [currentPage, setCurrentPage] = useState(1)
+  const [isCartOpen, setIsCartOpen] = useState(false)
+
   return (
     <>
       <NavBar
         searchQuery={searchQuery}
-        onSearchChange={() => {}}
-        onCartClick={() => {}}
+        onSearchChange={setSearchQuery}
+        onCartClick={() => setIsCartOpen(true)}
       />
 
       <main>
         <ProductList
           searchQuery={searchQuery}
           page={currentPage}
-          onPageChange={() => {}}
+          onPageChange={setCurrentPage}
         />
       </main>
 
       <Footer />
 
-      {isCartOpen && <CartModal onClose={() => {}} />}
+      {isCartOpen && <CartModal onClose={() => setIsCartOpen(false)} />}
     </>
   )
 }
