@@ -164,3 +164,49 @@ useEffect(() => {
 <!-- CAPTURE D'ÉCRAN : page 2 chargée, avec la pagination visible -->
 
 ![Produits page 2](./screenshots/step3-page2.png)
+
+---
+
+## Étape 4 — Hook personnalisé useDebounce
+
+**Fichiers modifiés :** `src/hooks/useDebounce.js`, `src/App.jsx`
+
+`useDebounce(value, delay)` est implémenté et utilisé dans `App.jsx` via `const debouncedQuery = useDebounce(searchQuery, 400)`, transmis à `ProductList` à la place de `searchQuery`.
+
+**Commit :** `step4: add useDebounce custom hook`
+
+### Q4.1 — Qu'est-ce que le debounce et pourquoi est-il utile ici ?
+
+Le debounce consiste à retarder le déclenchement d'une action tant que la valeur qui la provoque continue de changer, et à ne l'exécuter qu'une fois qu'un délai s'est écoulé sans nouvelle sollicitation. Sans debounce, chaque frappe clavier déclencherait immédiatement une nouvelle requête vers l'API : taper « phone » lettre par lettre enverrait 5 requêtes (`p`, `ph`, `pho`, `phon`, `phone`). Cela gaspille de la bande passante, surcharge inutilement le serveur, et peut provoquer un affichage incohérent si les réponses reviennent dans le désordre (race condition entre les requêtes).
+
+### Q4.2 — Quel est le rôle de la fonction de nettoyage (cleanup) retournée par useEffect ?
+
+La fonction de nettoyage est exécutée juste avant que l'effet ne soit rejoué, ou au démontage du composant. Ici, `return () => clearTimeout(timer)` est indispensable car à chaque frappe, un nouveau `setTimeout` de 400 ms est programmé : sans annuler le précédent, tous les timers déclenchés par les frappes intermédiaires finiraient par s'exécuter les uns après les autres et écraseraient `debouncedValue` avec des valeurs obsolètes. Le cleanup garantit qu'un seul timer arrive réellement à son terme : celui correspondant à la dernière frappe de l'utilisateur.
+
+### Q4.3 — Montrer votre implémentation complète de useDebounce
+
+```js
+import { useState, useEffect } from 'react'
+
+// Hook personnalisé qui retarde la mise à jour d'une valeur : elle n'est
+// répercutée que si "value" reste stable pendant la durée du délai
+export function useDebounce(value, delay) {
+  const [debouncedValue, setDebouncedValue] = useState(value)
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedValue(value)
+    }, delay)
+
+    return () => clearTimeout(timer)
+  }, [value, delay])
+
+  return debouncedValue
+}
+```
+
+### Q4.4 — Preuve du debounce dans les DevTools réseau
+
+<!-- CAPTURE D'ÉCRAN : onglet Réseau montrant une seule requête envoyée après la pause de frappe -->
+
+![Debounce réseau](./screenshots/step4-network.png)
