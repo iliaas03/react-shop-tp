@@ -1,0 +1,15 @@
+/* Styles globaux minimalistes : Bootstrap gère la majorité de la mise en page */
+body {
+  margin: 0;
+  background-color: #f8f9fa;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
