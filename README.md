@@ -95,3 +95,72 @@ return (
 <!-- CAPTURE D'ÉCRAN : grille de produits avec la donnée fictive -->
 
 ![Grille de produits](./screenshots/step2-grid.png)
+
+---
+
+## Étape 3 — useEffect : chargement des données
+
+**Fichiers modifiés :** `src/hooks/useProducts.js`, `src/components/ProductList/ProductList.jsx`
+
+`useProducts(searchQuery, page)` récupère désormais les produits depuis `dummyjson.com` (navigation ou recherche selon le cas), et `ProductList` affiche la pagination.
+
+**Commit :** `step3: fetch products with useEffect, pagination`
+
+### Q3.1 — Pourquoi utiliser useEffect pour les appels réseau ?
+
+Un composant fonctionnel est exécuté à chaque rendu et doit rester une fonction qui transforme des props/état en JSX. Si l'on plaçait un `fetch()` directement dans le corps du composant (ou du hook), il serait relancé à chaque rendu. Or la réponse du fetch déclenche typiquement un `setState`, qui provoque lui-même un nouveau rendu, qui relance un nouveau fetch, etc. : on obtient une boucle infinie de requêtes qui fait planter le navigateur et surcharge l'API. `useEffect` exécute ce code *après* le rendu, uniquement lorsque ses dépendances changent, ce qui évite ce problème.
+
+### Q3.2 — Quel est le rôle du tableau de dépendances [searchQuery, page] ?
+
+Ce tableau indique à React de ne ré-exécuter l'effet que si `searchQuery` ou `page` a changé depuis le rendu précédent.
+
+- **Si le tableau était vide `[]`** : l'effet ne s'exécuterait qu'une seule fois, juste après le tout premier rendu. Changer de page ou taper une recherche ne déclencherait plus aucun nouveau fetch : la liste resterait figée sur les données initiales.
+- **Si on l'omettait complètement** : l'effet s'exécuterait après *chaque* rendu du composant, ce qui recrée le problème de boucle infinie décrit en Q3.1 (fetch → setState → rendu → effet → fetch…).
+
+### Q3.3 — Montrer votre implémentation du useEffect dans useProducts
+
+```js
+useEffect(() => {
+  // AbortController : permet d'annuler une requête devenue obsolète,
+  // par exemple si l'utilisateur change de page avant la fin du fetch précédent
+  const controller = new AbortController()
+
+  async function fetchProducts() {
+    setLoading(true)
+    setError(null)
+
+    const skip = (page - 1) * LIMIT
+    const url = searchQuery
+      ? `https://dummyjson.com/products/search?q=${encodeURIComponent(searchQuery)}&limit=${LIMIT}&skip=${skip}`
+      : `https://dummyjson.com/products?limit=${LIMIT}&skip=${skip}`
+
+    try {
+      const response = await fetch(url, { signal: controller.signal })
+      if (!response.ok) {
+        throw new Error(`Erreur HTTP ${response.status}`)
+      }
+      const data = await response.json()
+      setProducts(data.products)
+      setTotalPages(Math.max(1, Math.ceil(data.total / LIMIT)))
+    } catch (err) {
+      if (err.name !== 'AbortError') {
+        setError(err.message)
+      }
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  fetchProducts()
+
+  // Nettoyage : on annule la requête en cours si l'effet est rejoué
+  // (nouvelle recherche/page) ou si le composant est démonté
+  return () => controller.abort()
+}, [searchQuery, page])
+```
+
+### Q3.4 — Capture d'écran : les produits s'affichent, la pagination fonctionne
+
+<!-- CAPTURE D'ÉCRAN : page 2 chargée, avec la pagination visible -->
+
+![Produits page 2](./screenshots/step3-page2.png)

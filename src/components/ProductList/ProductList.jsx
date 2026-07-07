@@ -1,12 +1,30 @@
+import { useProducts } from '../../hooks/useProducts'
 import ProductCard from '../ProductCard/ProductCard'
+import Pagination from '../Pagination/Pagination'
 
-// Données fictives utilisées le temps de valider l'affichage,
-// avant le branchement de l'API dummyjson à l'étape 3
-const products = [
-  { id: 1, title: 'Produit test', price: 9.99, thumbnail: 'https://placehold.co/300x200', rating: 4.5 },
-]
+// Liste des produits : branche le hook useProducts (fetch + pagination)
+// et affiche la grille Bootstrap ainsi que la pagination
+export default function ProductList({ searchQuery, page, onPageChange }) {
+  const { products, totalPages, loading, error } = useProducts(searchQuery, page)
 
-export default function ProductList() {
+  if (loading) {
+    return (
+      <div className="text-center py-5">
+        <div className="spinner-border text-primary" role="status">
+          <span className="visually-hidden">Chargement...</span>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return <div className="alert alert-danger m-4">Erreur : {error}</div>
+  }
+
+  if (products.length === 0) {
+    return <div className="alert alert-info m-4">Aucun produit trouvé.</div>
+  }
+
   return (
     <div className="container py-4">
       <div className="row g-4">
@@ -19,6 +37,8 @@ export default function ProductList() {
           </div>
         ))}
       </div>
+
+      <Pagination page={page} totalPages={totalPages} onPageChange={onPageChange} />
     </div>
   )
 }
