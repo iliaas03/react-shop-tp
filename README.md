@@ -55,3 +55,43 @@ const [isCartOpen, setIsCartOpen] = useState(false)
 <!-- CAPTURE D'ÉCRAN : cliquer sur « Panier » puis sur « Fermer ». Insérer ici l'image de la modale ouverte (panier vide). -->
 
 ![Modale ouverte](./screenshots/step1-modal.png)
+
+---
+
+## Étape 2 — Composants ProductCard et ProductList
+
+**Fichiers modifiés :** `src/components/ProductCard/ProductCard.jsx`, `src/components/ProductList/ProductList.jsx`
+
+Le `onClick` du bouton « Ajouter au panier » a été câblé dans `ProductCard`, et la grille Bootstrap de `ProductCard` a été mise en place dans `ProductList` (avec des données fictives le temps de valider l'affichage, avant le branchement de l'API à l'étape 3).
+
+**Commit :** `step2: render ProductCard with Add to Cart`
+
+### Q2.1 — Qu'est-ce que le « props drilling » ?
+
+Le props drilling consiste à faire transiter une donnée (ou une fonction) à travers plusieurs composants intermédiaires qui n'en ont eux-mêmes aucune utilité, uniquement pour qu'elle atteigne un composant enfant situé plus profondément dans l'arbre. Cela devient problématique quand l'arbre est profond : chaque composant intermédiaire doit déclarer et retransmettre des props qu'il n'utilise jamais lui-même, ce qui alourdit son code, complique la maintenance (ajouter/renommer une prop implique de modifier tous les niveaux intermédiaires) et nuit à la réutilisabilité des composants.
+
+### Q2.2 — Montrer le rendu de la grille
+
+```jsx
+const products = [
+  { id: 1, title: 'Produit test', price: 9.99, thumbnail: 'https://placehold.co/300x200', rating: 4.5 }
+]
+
+return (
+  <div className="container py-4">
+    <div className="row g-4">
+      {products.map((product) => (
+        <div className="col-12 col-sm-6 col-md-4 col-lg-3" key={product.id}>
+          <ProductCard product={product} onAddToCart={(p) => console.log('Ajout au panier', p)} />
+        </div>
+      ))}
+    </div>
+  </div>
+)
+```
+
+### Q2.3 — Capture d'écran : la grille avec le produit fictif
+
+<!-- CAPTURE D'ÉCRAN : grille de produits avec la donnée fictive -->
+
+![Grille de produits](./screenshots/step2-grid.png)

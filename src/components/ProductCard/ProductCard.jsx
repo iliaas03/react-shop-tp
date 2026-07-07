@@ -1,4 +1,4 @@
-// TODO étape 2 : câbler le onClick pour appeler onAddToCart(product)
+// Carte d'affichage d'un produit unique, avec bouton d'ajout au panier
 export default function ProductCard({ product, onAddToCart }) {
   return (
     <div className="card h-100 shadow-sm">
@@ -14,7 +14,11 @@ export default function ProductCard({ product, onAddToCart }) {
           <i className="bi bi-star-fill"></i> {product.rating}
         </p>
         <p className="card-text fw-bold fs-5">{product.price.toFixed(2)} €</p>
-        <button type="button" className="btn btn-primary mt-auto">
+        <button
+          type="button"
+          className="btn btn-primary mt-auto"
+          onClick={() => onAddToCart(product)}
+        >
           <i className="bi bi-cart-plus me-1"></i>
           Ajouter au panier
         </button>
