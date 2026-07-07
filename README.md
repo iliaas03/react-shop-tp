@@ -210,3 +210,50 @@ export function useDebounce(value, delay) {
 <!-- CAPTURE D'ÉCRAN : onglet Réseau montrant une seule requête envoyée après la pause de frappe -->
 
 ![Debounce réseau](./screenshots/step4-network.png)
+
+---
+
+## Étape 5 — Hook personnalisé useCart : useCallback + useMemo
+
+**Fichiers modifiés :** `src/hooks/useCart.js`, `src/context/CartContext.jsx`
+
+`useCart()` gère l'état du panier (initialisé depuis `localStorage`), le synchronise via `useEffect`, expose `addToCart`, `removeFromCart`, `clearCart` mémorisées avec `useCallback`, ainsi que `cartCount` et `cartTotal` mémorisés avec `useMemo`. Le hook est branché dans `CartContext.jsx`, et `App.jsx` enveloppe désormais l'application dans `<CartProvider>`.
+
+**Commit :** `step5: implement useCart with localStorage`
+
+### Q5.1 — Pourquoi utiliser useCallback pour addToCart, removeFromCart et clearCart ?
+
+Sans `useCallback`, ces fonctions seraient recréées (nouvelle référence en mémoire) à chaque rendu du composant qui les définit. C'est particulièrement problématique ici car elles sont diffusées via `CartContext.Provider` : toute nouvelle référence de fonction produit une nouvelle valeur de contexte, ce qui force React à re-rendre **tous** les composants consommateurs du contexte (`NavBar`, `ProductList`, `CartModal`), même si rien de pertinent n'a réellement changé pour eux. Le contexte a justement pour but de centraliser l'état pour éviter des re-rendus superflus ; sans `useCallback`, cet avantage disparaît.
+
+### Q5.2 — Pourquoi utiliser useMemo pour cartCount et cartTotal ? Quelle est la différence avec useCallback ?
+
+`useMemo` mémorise une **valeur calculée** (le résultat d'un calcul), alors que `useCallback` mémorise **la fonction elle-même** (sa référence, pour qu'elle ne soit pas recréée). `cartCount` et `cartTotal` sont des nombres dérivés du tableau `cart` via un `reduce` : `useMemo` évite de refaire ce calcul à chaque rendu si `cart` n'a pas changé. `useCallback` n'aurait pas eu de sens ici car on veut obtenir directement la valeur numérique, pas une fonction à invoquer plus tard.
+
+### Q5.3 — Montrer votre implémentation de addToCart avec useCallback
+
+```js
+// useCallback : on conserve la même référence de fonction entre les rendus
+// tant que ses dépendances ne changent pas (ici aucune), ce qui est
+// essentiel puisque cette fonction est diffusée via le CartContext
+const addToCart = useCallback((product) => {
+  setCart((prevCart) => {
+    const existing = prevCart.find((item) => item.id === product.id)
+    if (existing) {
+      // Le produit est déjà présent : on incrémente la quantité
+      // au lieu de créer un doublon dans le panier
+      return prevCart.map((item) =>
+        item.id === product.id
+          ? { ...item, quantity: item.quantity + 1 }
+          : item
+      )
+    }
+    return [...prevCart, { ...product, quantity: 1 }]
+  })
+}, [])
+```
+
+### Q5.4 — Preuve de la persistance localStorage
+
+<!-- CAPTURE D'ÉCRAN : onglet Application > Local Storage après ajout de 2-3 produits puis F5 -->
+
+![localStorage](./screenshots/step5-localstorage.png)

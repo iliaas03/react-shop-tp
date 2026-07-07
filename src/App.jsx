@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { CartProvider } from './context/CartContext'
 import { useDebounce } from './hooks/useDebounce'
 import NavBar from './components/NavBar/NavBar'
 import Footer from './components/Footer/Footer'
@@ -22,7 +23,9 @@ function App() {
   }
 
   return (
-    <>
+    // Étape 5 : le CartProvider rend useCart() disponible à tous les
+    // composants descendants via le contexte
+    <CartProvider>
       <NavBar
         searchQuery={searchQuery}
         onSearchChange={handleSearchChange}
@@ -40,7 +43,7 @@ function App() {
       <Footer />
 
       {isCartOpen && <CartModal onClose={() => setIsCartOpen(false)} />}
-    </>
+    </CartProvider>
   )
 }
 
