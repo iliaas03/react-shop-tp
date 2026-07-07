@@ -1,5 +1,10 @@
-// TODO étape 6 : afficher le badge du nombre d'articles via useContext(CartContext)
+import { useCartContext } from '../../context/CartContext'
+
+// Barre de navigation : logo, champ de recherche et bouton panier avec badge
 export default function NavBar({ searchQuery, onSearchChange, onCartClick }) {
+  // useContext : on lit directement cartCount sans le faire transiter par App
+  const { cartCount } = useCartContext()
+
   return (
     <nav className="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
       <div className="container">
@@ -22,9 +27,18 @@ export default function NavBar({ searchQuery, onSearchChange, onCartClick }) {
           />
         </form>
 
-        <button type="button" className="btn btn-outline-light" onClick={onCartClick}>
+        <button
+          type="button"
+          className="btn btn-outline-light position-relative"
+          onClick={onCartClick}
+        >
           <i className="bi bi-cart3"></i>
           <span className="ms-1 d-none d-sm-inline">Panier</span>
+          {cartCount > 0 && (
+            <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+              {cartCount}
+            </span>
+          )}
         </button>
       </div>
     </nav>

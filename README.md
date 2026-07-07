@@ -257,3 +257,54 @@ const addToCart = useCallback((product) => {
 <!-- CAPTURE D'ÉCRAN : onglet Application > Local Storage après ajout de 2-3 produits puis F5 -->
 
 ![localStorage](./screenshots/step5-localstorage.png)
+
+---
+
+## Étape 6 — useContext : consommation du contexte
+
+**Fichiers modifiés :** `src/components/NavBar/NavBar.jsx`, `src/components/ProductList/ProductList.jsx`, `src/components/CartModal/CartModal.jsx`
+
+**Commit :** `step6: consume CartContext in components`
+
+### Q6.1 — Quel problème useContext résout-il par rapport au props drilling ?
+
+Sans contexte, `addToCart` devrait être défini dans `App` (ou dans le `CartProvider`), puis transmis en prop à `ProductList` (`App → ProductList`), qui devrait lui-même le retransmettre en prop à chaque `ProductCard` (`ProductList → ProductCard`) — alors que `ProductList` lui-même n'en a besoin que pour le retransmettre. Chaque composant intermédiaire devrait déclarer et faire suivre cette prop même sans l'utiliser directement.
+
+Avec `useContext`, `ProductList` appelle directement `useCartContext()` pour récupérer `addToCart` depuis le `CartProvider`, sans que `App` ait quoi que ce soit à transmettre. Le chemin devient `CartProvider → ProductList` (lecture directe du contexte), ce qui supprime l'intermédiaire inutile.
+
+### Q6.2 — Montrer l'appel à useCartContext() dans CartModal
+
+```jsx
+// useContext : toutes les données/actions du panier viennent du contexte,
+// sans avoir besoin de les faire transiter par des props depuis App
+const { cart, removeFromCart, clearCart, cartTotal } = useCartContext()
+```
+
+### Q6.3 — Montrer le rendu d'un article dans la liste du panier
+
+```jsx
+<li
+  key={item.id}
+  className="list-group-item d-flex justify-content-between align-items-center"
+>
+  <div>
+    <div className="fw-semibold">{item.title}</div>
+    <small className="text-muted">
+      {item.quantity} x {item.price.toFixed(2)} €
+    </small>
+  </div>
+  <button
+    type="button"
+    className="btn btn-sm btn-outline-danger"
+    onClick={() => removeFromCart(item.id)}
+  >
+    <i className="bi bi-trash"></i>
+  </button>
+</li>
+```
+
+### Q6.4 — Capture d'écran : panier fonctionnel
+
+<!-- CAPTURE D'ÉCRAN : au moins 2 produits différents dont un en double, modale ouverte, badge + articles + total visibles -->
+
+![Panier fonctionnel](./screenshots/step6-cart.png)

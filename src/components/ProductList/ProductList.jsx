@@ -1,4 +1,5 @@
 import { useProducts } from '../../hooks/useProducts'
+import { useCartContext } from '../../context/CartContext'
 import ProductCard from '../ProductCard/ProductCard'
 import Pagination from '../Pagination/Pagination'
 
@@ -6,6 +7,8 @@ import Pagination from '../Pagination/Pagination'
 // et affiche la grille Bootstrap ainsi que la pagination
 export default function ProductList({ searchQuery, page, onPageChange }) {
   const { products, totalPages, loading, error } = useProducts(searchQuery, page)
+  // useContext : addToCart provient directement du CartContext, sans props drilling
+  const { addToCart } = useCartContext()
 
   if (loading) {
     return (
@@ -30,10 +33,7 @@ export default function ProductList({ searchQuery, page, onPageChange }) {
       <div className="row g-4">
         {products.map((product) => (
           <div className="col-12 col-sm-6 col-md-4 col-lg-3" key={product.id}>
-            <ProductCard
-              product={product}
-              onAddToCart={(p) => console.log('Ajout au panier', p)}
-            />
+            <ProductCard product={product} onAddToCart={addToCart} />
           </div>
         ))}
       </div>
