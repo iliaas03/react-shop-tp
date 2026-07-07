@@ -308,3 +308,49 @@ const { cart, removeFromCart, clearCart, cartTotal } = useCartContext()
 <!-- CAPTURE D'ÉCRAN : au moins 2 produits différents dont un en double, modale ouverte, badge + articles + total visibles -->
 
 ![Panier fonctionnel](./screenshots/step6-cart.png)
+
+---
+
+## Étape 7 — Finitions et vérifications
+
+**Commit :** `step7: polish and final verification`
+
+### Checklist finale
+
+- [x] La recherche est débouncée (une seule requête après 400 ms de pause)
+- [x] La pagination fonctionne en mode navigation (sans recherche)
+- [x] Ajouter le même produit deux fois → la quantité s'incrémente (pas de doublon)
+- [x] Le panier est restauré après rafraîchissement de la page (F5)
+- [x] Le badge de la NavBar affiche le nombre total d'articles correct
+- [x] La suppression d'un article met à jour le badge et le total
+- [x] « Vider le panier » vide la liste et le localStorage
+- [x] Le total affiché dans la modale est correct
+
+### Q7.1 — Bilan : quel hook vous a semblé le plus difficile à comprendre et pourquoi ?
+
+Le hook le plus délicat a été `useEffect`, notamment dans `useProducts`. Ce n'est pas la syntaxe qui pose problème, mais le raisonnement sur le cycle de rendu : comprendre pourquoi un tableau de dépendances mal choisi peut provoquer une boucle infinie de requêtes, pourquoi il faut annuler (`AbortController`) une requête devenue obsolète quand l'utilisateur change rapidement de page ou de recherche, et comment cet effet interagit avec `useDebounce` (lui-même basé sur un `useEffect` avec nettoyage de timer). C'est la combinaison de plusieurs effets qui communiquent entre eux via les props qui a demandé le plus de réflexion, contrairement à `useState` ou `useMemo` dont le comportement est plus direct à anticiper.
+
+### Q7.2 — Capture d'écran finale
+
+<!-- CAPTURE D'ÉCRAN : application complète et fonctionnelle, grille de produits visible, badge du panier non nul -->
+
+![Application finale](./screenshots/step7-final.png)
+
+---
+
+## Référence rapide des hooks utilisés
+
+| Hook          | Fichier(s)                                                  | Rôle                                         |
+| ------------- | ------------------------------------------------------------ | --------------------------------------------- |
+| `useState`    | `App.jsx`, `useProducts.js`, `useCart.js`, `useDebounce.js`   | Gérer les états locaux                        |
+| `useEffect`   | `useProducts.js`, `useCart.js`, `useDebounce.js`              | Effets de bord (fetch, localStorage, timer)   |
+| `useContext`  | `NavBar.jsx`, `ProductList.jsx`, `CartModal.jsx`              | Consommer le contexte panier                  |
+| `useCallback` | `useCart.js`                                                  | Mémoriser les fonctions du panier              |
+| `useMemo`     | `useCart.js`                                                  | Calculer `cartCount` et `cartTotal`            |
+
+## Ressources
+
+- [Documentation React — Hooks](https://react.dev/reference/react)
+- [API dummyjson.com/products](https://dummyjson.com/docs/products)
+- [Bootstrap 5](https://getbootstrap.com/)
+- [Bootstrap Icons](https://icons.getbootstrap.com/)
